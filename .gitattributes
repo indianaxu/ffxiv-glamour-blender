@@ -1,0 +1,6 @@
+* text=auto eol=lf
+src/tools/havok_probe.py -text diff
+*.png -text
+*.jpg -text
+*.zip -text
+*.exe -text

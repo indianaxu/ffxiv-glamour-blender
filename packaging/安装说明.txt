@@ -1,0 +1,16 @@
+幻化柜 · Blender 与 PMX 增强版 r5.9
+增强版作者　天河沙夜@伊修加德    原作者　泠雨@沃仙曦染（Kilislan）
+
+适用于 Windows 10 / 11 64 位新安装。请先解压整个 ZIP，再双击「安装幻化柜.exe」。
+安装器默认从原项目 Gitee 发行页获取约 90 MB 的官方底版，核对 SHA-256 后再组装增强版。
+也可选「使用已下载的官方原版 ZIP」，选择下方指定的压缩包。安装完成后打开新文件夹，双击「幻化柜.exe」。
+不需要管理员权限。请留出至少 400 MB 空间，并选择游戏目录以外、可写、路径较短的位置。
+安装器没有数字签名。希望手动操作时，下载 Update 包，按包内更新说明操作即可。
+
+底版文件　幻化柜-v0.2.9-beta.4-20261223-215605.zip
+原版入口　https://gitee.com/kilislan-wei/ffxiv_offline_glamour/releases#release-v0.2.9-beta.4
+底版 SHA-256　ffca316d438d6d44008e78e08948f83b1f03350099b825f3f0cf6b2746356339
+
+安装会创建新目录，不会覆盖已有目录，也不会自动迁移个人数据。已有兼容版本请下载 Update 包升级。
+首次使用请按界面选择自己的游戏资源。程序不附带游戏、MOD、角色或 Blender。使用 Blender 导出需要另行安装 Blender。
+使用指南与问题反馈　https://github.com/indianaxu/ffxiv-glamour-blender

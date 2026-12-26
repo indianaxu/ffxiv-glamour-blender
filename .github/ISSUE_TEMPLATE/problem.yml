@@ -1,0 +1,44 @@
+name: 问题反馈
+description: 安装、试穿、导入、预览或导出时遇到了问题
+title: "[问题] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先阅读[常见问题](https://github.com/indianaxu/ffxiv-glamour-blender/blob/main/docs/FAQ.md)。
+        这里是公开页面。请隐去账号、用户目录和私人路径，不要附上角色 DAT、游戏文件、MOD 或私密截图。
+  - type: input
+    id: version
+    attributes:
+      label: 使用的版本
+      placeholder: 例如 r5.9，Windows 11，Blender 5.3.1
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 遇到问题的位置
+      options:
+        - 安装或更新
+        - MOD 衣柜
+        - 体型选择或扩展
+        - Penumbra 关联
+        - 动作、表情或镜头
+        - Blender 或 PMX 导出
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 重现步骤
+      description: 从什么界面开始，点了哪些按钮，选了什么款式？如涉及 MOD，请写名称和版本即可。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 实际现象与预期结果
+      description: 可以粘贴「查看原因」中的关键报错。请先删去私人信息。
+    validations:
+      required: true
