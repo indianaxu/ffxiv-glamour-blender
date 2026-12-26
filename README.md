@@ -4,15 +4,17 @@
 
 **增强版作者　天河沙夜@伊修加德**　·　原作者　泠雨@沃仙曦染（Kilislan）
 
-[下载 r5.9](https://github.com/indianaxu/ffxiv-glamour-blender/releases/tag/r5.9)　·　[动作与衣柜指南](docs/动作与衣柜使用指南.txt)　·　[Blender 导出](docs/Blender%20导出说明.txt)　·　[反馈问题](https://github.com/indianaxu/ffxiv-glamour-blender/issues/new/choose)
+[下载 r5.10](https://github.com/indianaxu/ffxiv-glamour-blender/releases/tag/r5.10)　·　[动作与衣柜指南](docs/动作与衣柜使用指南.txt)　·　[Blender 导出](docs/Blender%20导出说明.txt)　·　[反馈问题](https://github.com/indianaxu/ffxiv-glamour-blender/issues/new/choose)
+
+**r5.10 更新**　修复了启用体型或服装 MOD 后，在「角色管理」换发型时报错或仍显示上一款发型的问题。已有 r5.9 的用户下载 Update 即可。
 
 ## 选一个下载包
 
 | 你的情况 | 下载 | 打开后怎么做 |
 | --- | --- | --- |
-| 第一次使用，或不确定旧版版本号 | [Setup 新安装](https://github.com/indianaxu/ffxiv-glamour-blender/releases/download/r5.9/Glamour-Blender-r5.9-Setup.zip) | 解压，双击「安装幻化柜.exe」，选一个可写目录。安装器会创建新文件夹。 |
-| 已有同底版的增强版 r5 至 r5.8 | [Update 更新包](https://github.com/indianaxu/ffxiv-glamour-blender/releases/download/r5.9/Glamour-Blender-r5.9-Update.zip) | 退出并备份。将「更新文件」**里面的内容**合并到「幻化柜.exe」所在目录。 |
-| 已有官方 v0.2.9-beta.4，或希望手动安装 | [Update 手动安装](https://github.com/indianaxu/ffxiv-glamour-blender/releases/download/r5.9/Glamour-Blender-r5.9-Update.zip) | 准备一份完整解压的原版副本，再按上面的更新方法合并。 |
+| 第一次使用，或不确定旧版版本号 | [Setup 新安装](https://github.com/indianaxu/ffxiv-glamour-blender/releases/download/r5.10/Glamour-Blender-r5.10-Setup.zip) | 解压，双击「安装幻化柜.exe」，选一个可写目录。安装器会创建新文件夹。 |
+| 已有同底版的增强版 r5 至 r5.9 | [Update 更新包](https://github.com/indianaxu/ffxiv-glamour-blender/releases/download/r5.10/Glamour-Blender-r5.10-Update.zip) | 退出并备份。将「更新文件」**里面的内容**合并到「幻化柜.exe」所在目录。 |
+| 已有官方 v0.2.9-beta.4，或希望手动安装 | [Update 手动安装](https://github.com/indianaxu/ffxiv-glamour-blender/releases/download/r5.10/Glamour-Blender-r5.10-Update.zip) | 准备一份完整解压的原版副本，再按上面的更新方法合并。 |
 
 **安装要求**　Windows 10 / 11 64 位、支持 Direct3D 11 的显卡及驱动，建议预留 400 MB 以上空间。请放在游戏目录以外。使用 Blender 导出时需另行安装 Blender。
 
@@ -23,10 +25,10 @@
 
 ![安装器可选择联网下载或使用已有的官方原版 ZIP](docs/setup.png)
 
-从 [SHA256SUMS.txt](https://github.com/indianaxu/ffxiv-glamour-blender/releases/download/r5.9/SHA256SUMS.txt) 查找对应的文件名。在下载目录打开 PowerShell，执行下面的命令，将输出与清单逐项比较。
+从 [SHA256SUMS.txt](https://github.com/indianaxu/ffxiv-glamour-blender/releases/download/r5.10/SHA256SUMS.txt) 查找对应的文件名。在下载目录打开 PowerShell，执行下面的命令，将输出与清单逐项比较。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -Path .\Glamour-Blender-r5.9-*.zip
+Get-FileHash -Algorithm SHA256 -Path .\Glamour-Blender-r5.10-*.zip
 ```
 
 如果下载内容或校验值不符，请重新从发行页获取。GitHub 自动生成的 `Source code` 供开发者阅读，直接安装请用上表的 ZIP。
@@ -56,7 +58,7 @@ Get-FileHash -Algorithm SHA256 -Path .\Glamour-Blender-r5.9-*.zip
 
 ## 更新与备份
 
-- 在「关于」核对 **r5.9**。本版基于官方 **v0.2.9-beta.4**，由增强版作者独立维护。未来更新请看[本仓库发行页](https://github.com/indianaxu/ffxiv-glamour-blender/releases)。
+- 在「关于」核对 **r5.10**。本版基于官方 **v0.2.9-beta.4**，由增强版作者独立维护。未来更新请看[本仓库发行页](https://github.com/indianaxu/ffxiv-glamour-blender/releases)。
 - 备份整个程序目录最省事。需要迁移时，保留「用户数据」、自备的 `resources` 以及各个 Pen 源目录。Setup 不自动迁移旧资料。
 - [版本说明](CHANGELOG.md) · [开发与构建](docs/BUILD.md) · [安装说明](packaging/安装说明.txt) · [手动更新说明](packaging/更新说明.txt)
 

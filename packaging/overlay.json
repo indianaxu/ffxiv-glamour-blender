@@ -11,6 +11,7 @@
   "程序/demo/blend_material.py",
   "程序/demo/blend_payload.py",
   "程序/demo/blend_scene.py",
+  "程序/demo/character/appearance_preview.py",
   "程序/demo/character/equipment.py",
   "程序/demo/character/facewear.py",
   "程序/demo/pmx_export.py",

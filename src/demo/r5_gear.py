@@ -164,6 +164,8 @@ def _mod_uv(mesh):
 class Customized(DemoOutfit):
     def __init__(self,src,state):
         self.__dict__.update(src.__dict__)
+        # The source owns this cache. Its entries must not keep each other alive.
+        self.__dict__.pop('r5cache', None)
         self.base=copy.copy(src.base)
         self.items={};self.models={};self.prepared={};self.attachments=OrderedDict()
         self.model_variant_sources=OrderedDict();self.skin_input_cache={}

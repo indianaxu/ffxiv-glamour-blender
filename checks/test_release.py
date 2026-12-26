@@ -48,6 +48,13 @@ class Classification(unittest.TestCase):
 
 
 class Release(unittest.TestCase):
+    def test_installer_revision(self):
+        version = build.REVISION.removeprefix("r") + ".0.0"
+        program = build.read("installer/Program.cs").decode("utf-8")
+        manifest = build.read("installer/setup.manifest").decode("utf-8")
+        self.assertIn(f'AssemblyVersion("{version}")', program)
+        self.assertIn(f'assemblyIdentity version="{version}"', manifest)
+
     def test_inventory(self):
         files, inventory, settings = build.overlay()
         meta = json.loads(files[build.MANIFEST])
