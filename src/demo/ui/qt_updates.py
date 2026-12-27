@@ -168,7 +168,7 @@ class UpdatePanel(W.QWidget):
     def __init__(self,controller,parent=None):
         super().__init__(parent);self.controller=controller
         outer=vertical(self,0,16);outer.addWidget(label('软件更新','Section'))
-        outer.addWidget(label(((tr('当前版本：') + controller.version) + (tr(' · Blender + PMX 增强版 r5.10') if not can_install() else '')),'Badge'))
+        outer.addWidget(label(((tr('当前版本：') + controller.version) + (tr(' · Blender + PMX 增强版 r5.11') if not can_install() else '')),'Badge'))
         self.auto=translated_widget(W.QCheckBox, '启动时自动检查更新');self.auto.setEnabled(can_install());self.auto.setChecked(controller.auto and can_install());self.auto.toggled.connect(controller.set_auto);outer.addWidget(self.auto)
         self.beta=translated_widget(W.QCheckBox, '接收测试版更新');self.beta.setChecked(controller.beta);self.beta.toggled.connect(controller.set_beta);outer.addWidget(self.beta)
         self.return_button=button('返回最新正式版',controller.return_stable,ghost=True)

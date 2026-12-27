@@ -293,14 +293,22 @@ def layer_offsets(points,norms,faces):
     keep[facets.ravel()]=True
     return keep
 
-def separate_coplanar(obj,v,n):
+def separate_coplanar(obj,v,n,hair_dirs=None):
     me=obj.data
     pair=layer_offsets(v,n,np.asarray([tuple(p.vertices) for p in me.polygons],dtype=np.int32))
+    delta=np.zeros_like(v)
+    delta[pair]=n[pair]
+    if hair_dirs is not None:
+        # Matching card geometry takes precedence over the shading-normal
+        # heuristic. Do not add both offsets or change the material's alpha.
+        matched=np.any(hair_dirs!=0.,axis=1)
+        delta[matched]=hair_dirs[matched]
+        pair|=matched
     if not pair.any():return 0
     a=me.attributes.new(name='FFXIV · 双层偏移',type='FLOAT_VECTOR',domain='POINT')
-    delta=np.zeros_like(v);delta[pair]=n[pair]*.000018
+    delta*=.000018
     a.data.foreach_set('vector',delta.ravel())
-    label='双层布料 · 防止闪面'
+    label='发片 · 防止正反面重叠' if hair_dirs is not None else '双层布料 · 防止闪面'
     group=bpy.data.node_groups.get(label)
     if group is None:
         group=bpy.data.node_groups.new(label,'GeometryNodeTree')
@@ -367,7 +375,9 @@ for i,info in enumerate(payload):
         for val in np.unique(index[index>0.]):
             group.add(np.flatnonzero(index==val).tolist(),float(val),'REPLACE')
     if not info['double_sided']:
-        count=separate_coplanar(obj,v,n)
+        hair_dirs=zup(attrs('hair_dirs')) if has('hair_dirs') else None
+        count=separate_coplanar(obj,v,n,hair_dirs)
+        if info.get('hair_pairs'):obj['重叠发片对数']=info['hair_pairs']
         if count:print('Paired vertices',title,count)
     obj.parent=arm
     mod=obj.modifiers.new(name='原生权重',type='ARMATURE')
@@ -508,6 +518,7 @@ if bpy.ops.wm.save_as_mainfile(filepath=str(target),relative_remap=False,compres
     raise RuntimeError('Blender 写入失败')
 report={k:meta[k] for k in ['vertices','triangles','max_influences','expressions','visor_adjusted','angles']}
 report.update(vertices=sum(len(ob.data.vertices) for ob in objs),triangles=sum(len(ob.data.polygons) for ob in objs),
+              hair_pairs=sum(part.get('hair_pairs',0) for part in payload),
               opposite_faces=sum(part.get('opposite_faces',0) for part in payload),
               repeated_faces=sum(part.get('repeated_faces',0) for part in payload))
 report.update(**extra,native_bones=len(B),images=len(files),bones=len(adata.bones),meshes=len(payload),max_error=error,

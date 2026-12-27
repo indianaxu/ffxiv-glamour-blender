@@ -19,7 +19,7 @@ VERSION = "程序/docs/client-version.json"
 NOTICES = ("NOTICE.md", "docs/third-party/FFXIVTools-MIT.txt")
 DOCS = ("使用说明.txt", "动作与衣柜使用指南.txt", "Blender 导出说明.txt")
 BASE_URL = "https://gitee.com/kilislan-wei/ffxiv_offline_glamour/releases/download/"
-REVISION = "r5.10"
+REVISION = "r5.11"
 NAME = "Glamour-Blender-" + REVISION
 
 
@@ -100,7 +100,7 @@ def pack(inputs):
     with zipfile.ZipFile(data, "w") as z:
         for name, content in sorted(inputs.items()):
             check(safe(name), name)
-            zi = zipfile.ZipInfo(name, date_time=(2026, 12, 26, 0, 0, 0))
+            zi = zipfile.ZipInfo(name, date_time=(2026, 12, 27, 0, 0, 0))
             zi.create_system = 3
             zi.external_attr = 0o100644 << 16
             z.writestr(zi, content, zipfile.ZIP_DEFLATED, compresslevel=9)

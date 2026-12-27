@@ -6,6 +6,7 @@ import numpy as np
 
 from pmx_export import _Skeleton,bone_display_connections,export_source,_normals,AXES,_rest_mesh
 from blend_material import BlendBaker
+from blend_hair import paired_directions
 
 _SLOT={'Head':'头部','Body':'上装','Legs':'下装','Gloves':'手部','Feet':'脚部',
        'Face':'脸部','Hair':'头发','Tail':'龙尾','MainHand':'主手','OffHand':'副手',
@@ -187,6 +188,11 @@ def snapshot(scene,outfit,folder,*,size=1024,angles=4,expressions=True,studio=No
             part=_details(m,db,i)
             used,keep,counts=_geometry(s,rig,m,data,i,outfit,targets,part['label'])
             part.update(counts)
+            if part['slot']=='Hair' and not part['double_sided']:
+                count,dirs=paired_directions(data[f'{i}_pos'].tolist(),data[f'{i}_tri'].tolist())
+                if count:
+                    part['hair_pairs']=count
+                    data[f'{i}_hair_dirs']=np.asarray(dirs,dtype=np.float32)
             if keep is not None:
                 notes.append('「%s」已合并 %d 个完全同向的重复面。'%(part['label'],part['repeated_faces']))
             queue.setdefault(_size(part,size),[]).append((i,m,used,keep))

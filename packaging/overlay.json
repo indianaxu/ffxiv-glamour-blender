@@ -8,6 +8,7 @@
   "程序/demo/app_version.py",
   "程序/demo/blend_atlas.py",
   "程序/demo/blend_export.py",
+  "程序/demo/blend_hair.py",
   "程序/demo/blend_material.py",
   "程序/demo/blend_payload.py",
   "程序/demo/blend_scene.py",
