@@ -3,7 +3,7 @@ from pathlib import Path
 import re
 from PySide6 import QtCore as C,QtGui as G,QtWidgets as W
 from ui.qt_theme import button,label,vertical,horizontal
-from blend_export import find_blender,_executable
+from blend_export import find_blender,_executable,HD_RESOLUTION,DEFAULT_ANGLES
 
 def export_dialog(client):
     weapon=client.state.get('preview_mode')=='weapon'
@@ -23,13 +23,14 @@ def export_dialog(client):
     if not weapon:
         from qt_r5_export import ExportOptions
         director=dialog.director=ExportOptions(client,dialog,form)
-    quality=W.QComboBox();quality.setObjectName('blendQuality')
-    for text,n in [('高清   ·   2048 px',2048),('标准   ·   1024 px',1024),('快速   ·   512 px',512)]:quality.addItem(text,n)
-    quality.setToolTip('单个材质的最高贴图分辨率。小部件会自动选用合适尺寸。')
+    quality=label(f'高清  ·  全部材质 {HD_RESOLUTION} × {HD_RESOLUTION} px')
+    quality.setObjectName('blendResolution')
+    quality.setToolTip('每个材质、每个光照方向都使用完整高清图幅。实际细节取决于原始纹理。')
     mode=W.QComboBox();mode.setObjectName('blendLighting')
     for text,n in [('幻化柜光照  +  PBR   ·   八方向',8),('幻化柜光照  +  PBR   ·   四方向',4),('仅 PBR   ·   自行打光',0)]:
         mode.addItem(text,n)
-    form.addRow('材质模式',mode);form.addRow('贴图质量',quality)
+    mode.setCurrentIndex(mode.findData(DEFAULT_ANGLES))
+    form.addRow('材质模式',mode);form.addRow('贴图尺寸',quality)
     expressions=W.QCheckBox('保留可用的眨眼、眉毛和口型控制')
     expressions.setChecked(not weapon)
     if not weapon:form.addRow('表情',expressions)
@@ -56,11 +57,14 @@ def export_dialog(client):
     err.hide();layout.addWidget(err)
     def hint():
         n=mode.currentData()
-        text=('在 Blender 中选择骨架，在物体的「自定义属性」里调节「幻化柜光照」。设为 1 还原预览，设为 0 使用场景灯光。' if n else
-              '使用可编辑的表面材质和柔光棚，便于重新打光。此模式不包含多角度预览贴图。')
-        if n==8 and quality.currentData()==2048:text+='  高清八方向需要更多时间和显存。'
+        if n:
+            text=('八方向最接近幻化柜预览，导出耗时和文件体积较大。' if n==8 else
+                  '四方向保留相同贴图尺寸，斜角光照由相邻方向插值。')
+            text+='\n骨架「自定义属性」里的「幻化柜光照」设为 1 查看预览效果，设为 0 自行打光。'
+        else:
+            text='使用高清表面材质和柔光棚，便于重新打光。此模式不包含多角度预览贴图。'
         guide.setText(text)
-    mode.currentIndexChanged.connect(hint);quality.currentIndexChanged.connect(hint);hint()
+    mode.currentIndexChanged.connect(hint);hint()
     footer=horizontal();footer.addStretch()
     footer.addWidget(button('取消',dialog.reject))
     save=button('选择位置并导出',primary=True);save.setObjectName('blendSave');footer.addWidget(save)
@@ -85,7 +89,7 @@ def export_dialog(client):
         destination=Path(picker.selectedFiles()[0])
         if destination.suffix.lower()!='.blend':
             error('请选择 .blend 文件名。');return
-        settings=dict(blender=program,resolution=quality.currentData(),angles=mode.currentData(),
+        settings=dict(blender=program,resolution=HD_RESOLUTION,angles=mode.currentData(),
                       expressions=expressions.isChecked(),overwrite=destination.exists(),**extra)
         def done(result):
             saved=result.get('saved')or [result['path']]

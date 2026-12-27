@@ -1,4 +1,4 @@
-幻化柜 · Blender 与 PMX 增强版 r5.11
+幻化柜 · Blender 与 PMX 增强版 r5.12
 增强版作者　天河沙夜@伊修加德    原作者　泠雨@沃仙曦染（Kilislan）
 
 适用于 Windows 10 / 11 64 位新安装。请先解压整个 ZIP，再双击「安装幻化柜.exe」。

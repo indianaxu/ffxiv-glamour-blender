@@ -191,10 +191,11 @@ class MaterialBaker:
         r.context(33,[U,P,P],0,None,None)
         return self._pixels(0)[:,:,3]>0
 
-    def __call__(self, mesh):
+    def __call__(self, mesh, *, uv=None):
         from static_material_inputs import alpha_test_enabled
         renderer, scene = self.renderer, self.scene
-        uv = bake_uv(mesh['vertices'], mesh['indices'], self.resolution)
+        if uv is None:
+            uv = bake_uv(mesh['vertices'], mesh['indices'], self.resolution)
         notices = []
         try:
             plans = mesh['plans']

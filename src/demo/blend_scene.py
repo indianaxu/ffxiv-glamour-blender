@@ -14,6 +14,9 @@ meta=json.loads((W/'model.json').read_bytes())
 payload=meta['meshes']
 maps=[p['maps'] for p in payload]
 angles=meta['angles']
+resolution=meta['resolution']
+if any(d['size']!=resolution or d['views'] not in (0,angles) for d in maps):
+    raise ValueError('高清贴图规格不一致')
 target=W/'model.blend'
 R=np.array([[1.,0.,0.],[0.,0.,-1.],[0.,1.,0.]])
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -205,6 +208,9 @@ def surface(i,info):
     def img(tag,label,x,y,space,alpha=False):
         file=W/('%03d_%s.png'%(i,tag))
         im=bpy.data.images.load(str(file),check_existing=False)
+        tiles=((4,2) if angles==8 else (2,2)) if tag=='light' else (1,1)
+        if tuple(im.size)!=tuple(side*resolution for side in tiles):
+            raise ValueError('高清贴图尺寸异常，未保存文件 '+name+' · '+label)
         im.colorspace_settings.name=space
         im.name='%02d · %s · %s'%(i,info['label'],label)
         im.alpha_mode='STRAIGHT' if alpha else 'NONE'
@@ -455,9 +461,13 @@ s.render.film_transparent=False
 s.render.filepath='//render/'
 s.render.engine='CYCLES'
 s.cycles.max_bounces=4;s.cycles.transparent_max_bounces=24
-s.cycles.samples=32;s.cycles.use_denoising=not bool(angles)
+s.cycles.samples=64;s.cycles.use_denoising=not bool(angles)
 s.cycles.adaptive_threshold=.01
-s.cycles.preview_samples=12;s.cycles.use_preview_denoising=True
+s.cycles.preview_samples=32;s.cycles.use_preview_denoising=not bool(angles)
+if angles:
+    # Baked strands and lashes are already filtered in texture space.
+    if hasattr(s.cycles,'filter_width'):s.cycles.filter_width=.8
+    if hasattr(s.render,'filter_size'):s.render.filter_size=.8
 def lamp(title,watts,size,xyz,rgb):
     light=bpy.data.lights.new(title,'AREA')
     o=bpy.data.objects.new(title,light);studio.objects.link(o)
@@ -516,7 +526,7 @@ for im in files:
     if not im.packed_file or not im.filepath.startswith('//'):raise ValueError('贴图未打包 '+im.name)
 if bpy.ops.wm.save_as_mainfile(filepath=str(target),relative_remap=False,compress=True,check_existing=False)!={'FINISHED'}:
     raise RuntimeError('Blender 写入失败')
-report={k:meta[k] for k in ['vertices','triangles','max_influences','expressions','visor_adjusted','angles']}
+report={k:meta[k] for k in ['vertices','triangles','max_influences','expressions','visor_adjusted','angles','resolution']}
 report.update(vertices=sum(len(ob.data.vertices) for ob in objs),triangles=sum(len(ob.data.polygons) for ob in objs),
               hair_pairs=sum(part.get('hair_pairs',0) for part in payload),
               opposite_faces=sum(part.get('opposite_faces',0) for part in payload),

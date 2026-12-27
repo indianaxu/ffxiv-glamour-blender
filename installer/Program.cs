@@ -11,7 +11,7 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("幻化柜 · Blender 与 PMX 增强版安装工具")]
 [assembly: AssemblyCompany("天河沙夜@伊修加德")]
 [assembly: AssemblyDescription("独立维护的幻化柜增强版，安装到新目录")]
-[assembly: AssemblyVersion("5.11.0.0")]
+[assembly: AssemblyVersion("5.12.0.0")]
 
 namespace GlamourSetup {
     public sealed class Window : Form {

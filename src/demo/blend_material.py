@@ -9,7 +9,7 @@ from PIL import Image
 from pmx_material import MaterialBaker
 from static_material_inputs import alpha_test_enabled,studio_camera,studio_buffers
 from cn_offscreen_lighting import source_lighting
-from blend_atlas import directional_uv,edge_map,extend
+from blend_atlas import surface_uv,directional_uv,edge_map,extend
 
 def _byte(x):
     return (np.clip(x,0.,1.)*255+.5).astype('u1')
@@ -52,6 +52,7 @@ class BlendBaker:
         self.check=check
         self.scene=copy.copy(scene)
         self.scene.appearance=dict(scene.appearance)
+        self._grids={}
         self._lighting=source_lighting(scene.pack)[:2]
         self._legacy=None
         if any(any(r['name']=='g_LightDirection' for side in ('vertex','pixel') for r in plan[side]['constants'])
@@ -81,6 +82,37 @@ class BlendBaker:
     def __enter__(self):return self
     def __exit__(self,*args):self.baker.close()
 
+    def _texture_size(self,path):
+        if path not in self._grids:
+            self.check()
+            try:
+                w,h=struct.unpack_from('<2H',self.scene.pack.read(path),8)
+            except (OSError,KeyError,ValueError,NotImplementedError,struct.error):
+                # Optional or redirected textures can lack a readable source header.
+                w=h=0
+            self._grids[path]=(w,h) if 1<w<=16384 and 1<h<=16384 else None
+        return self._grids[path]
+
+    def source_grid(self,m):
+        """Match the finest base/normal/mask TEX, excluding lookup and environment maps."""
+        mat=m.get('material') or {}
+        paths=mat.get('textures') or ()
+        sizes=[]
+        for sampler in mat.get('samplers') or ():
+            if sampler.get('id') not in (0x115306be,0x0c5ec1f1,0x8a4e82b6):continue
+            idx=sampler.get('texture_index')
+            if not isinstance(idx,(int,np.integer)) or not 0<=idx<len(paths) or not paths[idx]:continue
+            size=self._texture_size(paths[idx])
+            if size:sizes.append(size)
+        grid=max(sizes,key=lambda wh:wh[0]*wh[1],default=None)
+        decal=None
+        path=(m.get('extra_textures') or {}).get('g_SamplerDecal')
+        if grid and isinstance(path,str) and path and m['vertices']['uv'].shape[1]>=4:
+            size=self._texture_size(path)
+            extra=m['vertices']['uv'][:,2:4]
+            if size and np.isfinite(extra).all():decal=extra.astype(float)*size
+        return grid,decal
+
     def draw(self,m,plan,targets,cov=False):
         self.check()
         b=self.baker
@@ -97,7 +129,7 @@ class BlendBaker:
         cols=4 if n==8 else 2
         rows=n//cols
         sheet=Image.new('RGB',(cols*size,rows*size))
-        expanded,uv=directional_uv(m,size)
+        expanded,uv=directional_uv(m,size,*self.source_grid(m))
         self.uv=uv
         # The source UV and a directional chart serve different purposes.
         # The chart has no effect on per-vertex UV samples used by the original pixel programs.
@@ -108,7 +140,7 @@ class BlendBaker:
             self.camera(i*(360./n))
             if i==0:
                 val,cov=self.draw(q,plan,(0,),True)
-                pad=edge_map(cov,7 if size>1024 else 4)
+                pad=edge_map(cov,7)
             else:
                 val,=self.draw(q,plan,(0,))
             rgb=extend(_byte(val[:,:,:3]),pad)
@@ -125,7 +157,7 @@ class BlendBaker:
         s=self.scene;b=self.baker
         self.camera(0)
         self.check()
-        img,uv,notes=b(m)
+        img,uv,notes=b(m,uv=surface_uv(m,size,*self.source_grid(m)))
         self.uv=uv
         rgba=np.asarray(img).copy()
         p=m['plans']
@@ -139,7 +171,7 @@ class BlendBaker:
             role=m.get('overlay') or 'direct'
             cov,=self.draw(m,p.get(role,m['plan']),(),True)
         if not cov.any():raise ValueError('未找到有效的纹理区域')
-        pad=edge_map(cov,10 if size>1024 else 6)
+        pad=edge_map(cov,10)
         a=rgba[:,:,3]
         alpha=bool(np.any(a[cov]<254))
         valid=cov&(a>6)

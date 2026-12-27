@@ -16,9 +16,9 @@
 
 ## 构建
 
-使用 Python 3.10 或更新版本。用于 r5.11 的验证环境是 Windows x64 和 Python 3.14。打包脚本仅使用 Python 标准库。源码有特定的换行格式，请保留仓库内的 `.gitattributes`。
+使用 Python 3.10 或更新版本。用于 r5.12 的验证环境是 Windows x64 和 Python 3.14。打包脚本仅使用 Python 标准库。源码有特定的换行格式，请保留仓库内的 `.gitattributes`。
 
-在仓库根目录运行以下命令可测试发片匹配、预览缓存隔离和资源分类，并生成手动更新包。无需游戏、MOD 或网络连接。
+在仓库根目录运行以下命令可测试高清导出选项、发片匹配、预览缓存隔离和资源分类，并生成手动更新包。安装 NumPy 后还会运行像素中心对齐、镜像接缝、贴花与大纹理回退测试。无需游戏、MOD 或网络连接。
 
 ```powershell
 python -B -m unittest discover -s checks -v
@@ -40,7 +40,7 @@ python -B tools/build.py
 3. 在仓库根目录执行以下示例，将路径换成实际目录。
 
 ```powershell
-$client = 'D:\FF14Tools\幻化柜-Blender-r5.11'
+$client = 'D:\FF14Tools\幻化柜-Blender-r5.12'
 python -B tools/build.py --verify-dir $client
 & (Join-Path $client '幻化柜.exe') --startup-check
 ```

@@ -2,6 +2,17 @@
 from pathlib import Path
 import json,os,subprocess,tempfile
 
+HD_RESOLUTION=2048
+DEFAULT_ANGLES=8
+
+def texture_options(size=HD_RESOLUTION,angles=DEFAULT_ANGLES):
+    """Accept legacy requests, but never reduce a Blender material below HD."""
+    if type(size) is not int or size not in (512,1024,HD_RESOLUTION):
+        raise ValueError('Blender 贴图尺寸无效')
+    if type(angles) is not int or angles not in (0,4,8):
+        raise ValueError('Blender 材质模式无效')
+    return HD_RESOLUTION,angles
+
 def find_blender():
     """Prefer a regular local Blender installation or the user's Steam library."""
     roots=[Path(os.environ.get('ProgramFiles',r'C:\Program Files'))]
@@ -29,9 +40,7 @@ def _options(raw):
         raise ValueError('Blender 导出选项不正确')
     for k in ('expressions','overwrite','ik','tweaks','music','camera','batch'):
         if k in raw and type(raw[k]) is not bool:raise ValueError('开关选项无效')
-    size=raw.get('resolution',1024);n=raw.get('angles',4)
-    if type(size) is not int or size not in (512,1024,2048) or type(n) is not int or n not in (0,4,8):
-        raise ValueError('贴图质量选项无效')
+    size,n=texture_options(raw.get('resolution',HD_RESOLUTION),raw.get('angles',DEFAULT_ANGLES))
     return _executable(raw.get('blender','')),size,n
 
 def _check_target(path,game,overwrite):
@@ -89,7 +98,7 @@ def export_current(engine,destination,options):
     path=Path(destination).absolute()
     if options.get('batch'):
         from r5_export import batch
-        return batch(engine,path,options)
+        return batch(engine,path,dict(options,resolution=size,angles=n))
     _check_target(path,engine.game,overwrite)
     def stat():
         if not path.exists():return None
@@ -111,6 +120,7 @@ def export_current(engine,destination,options):
             update('Blender 正在生成控制器、动作曲线并打包资源',.91)
             temp,report=build_file(blender,folder,check)
             if (report.get('meshes')!=len(info['meshes']) or report.get('native_bones',report.get('bones'))!=len(info['bones'])
+                  or report.get('resolution')!=size or report.get('angles')!=n
                   or report.get('triangles')!=info['triangles'] or report.get('vertices')!=info['vertices'] or not report.get('images')):
                 raise ValueError('导出验证失败，原文件未改动')
             update('检查并保存 Blender 文件',.98)

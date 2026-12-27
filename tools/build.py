@@ -19,7 +19,7 @@ VERSION = "程序/docs/client-version.json"
 NOTICES = ("NOTICE.md", "docs/third-party/FFXIVTools-MIT.txt")
 DOCS = ("使用说明.txt", "动作与衣柜使用指南.txt", "Blender 导出说明.txt")
 BASE_URL = "https://gitee.com/kilislan-wei/ffxiv_offline_glamour/releases/download/"
-REVISION = "r5.11"
+REVISION = "r5.12"
 NAME = "Glamour-Blender-" + REVISION
 
 

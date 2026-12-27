@@ -7,6 +7,7 @@ import numpy as np
 from pmx_export import _Skeleton,bone_display_connections,export_source,_normals,AXES,_rest_mesh
 from blend_material import BlendBaker
 from blend_hair import paired_directions
+from blend_export import HD_RESOLUTION,DEFAULT_ANGLES,texture_options
 
 _SLOT={'Head':'头部','Body':'上装','Legs':'下装','Gloves':'手部','Feet':'脚部',
        'Face':'脸部','Hair':'头发','Tail':'龙尾','MainHand':'主手','OffHand':'副手',
@@ -156,15 +157,9 @@ def _bones(rig,s,outfit):
                            matrix=mat.tolist(),hinge=float(controls.get(b.name.rsplit('/',1)[-1],0.))))
     return result
 
-def _size(rec,limit):
-    if limit<=512:return 512
-    if rec['shader']=='iris' or rec['label'] in ('眉睫','口腔','面纹','眼部阴影','足尖'):return 512
-    if rec['label'] in ('双手','腿部','龙角','尾巴','龙尾','头发'):return min(1024,limit)
-    return limit
-
-def snapshot(scene,outfit,folder,*,size=1024,angles=4,expressions=True,studio=None,animate=False,check=lambda:None,
+def snapshot(scene,outfit,folder,*,size=HD_RESOLUTION,angles=DEFAULT_ANGLES,expressions=True,studio=None,animate=False,check=lambda:None,
              progress=lambda text,value:None):
-    if size not in (512,1024,2048) or angles not in (0,4,8):raise ValueError('不支持的贴图选项')
+    size,angles=texture_options(size,angles)
     check()
     progress('读取当前试穿模型',.01)
     s=export_source(scene,'standard' if animate else 'native')
@@ -180,7 +175,7 @@ def snapshot(scene,outfit,folder,*,size=1024,angles=4,expressions=True,studio=No
             targets,notices=authored;notes.extend(notices)
     visible=[m for m in s.meshes if np.asarray(m['indices']).size]
     if not visible:raise ValueError('没有可导出的可见网格')
-    parts=[];data={};queue={}
+    parts=[];data={};queue=[]
     file=Path(__file__).resolve().parents[1]/'artifacts/cn-data/catalog.sqlite'
     with closing(sqlite3.connect(file.as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
         for i,m in enumerate(visible):
@@ -195,7 +190,7 @@ def snapshot(scene,outfit,folder,*,size=1024,angles=4,expressions=True,studio=No
                     data[f'{i}_hair_dirs']=np.asarray(dirs,dtype=np.float32)
             if keep is not None:
                 notes.append('「%s」已合并 %d 个完全同向的重复面。'%(part['label'],part['repeated_faces']))
-            queue.setdefault(_size(part,size),[]).append((i,m,used,keep))
+            queue.append((m,used,keep))
             parts.append(part)
     bones=_bones(rig,s,outfit)
     weapon_only=all(p['slot'] in ('MainHand','OffHand') for p in parts)
@@ -218,29 +213,26 @@ def snapshot(scene,outfit,folder,*,size=1024,angles=4,expressions=True,studio=No
         remap=np.zeros(len(rig.bones),dtype=np.int32)
         for old,new in ids.items():remap[old]=new
         for i in range(len(parts)):data[f'{i}_joints']=remap[data[f'{i}_joints']]
-    done=0
-    for res in sorted(queue):
-        check()
-        with BlendBaker(s,res,studio,check) as baker:
-            for i,m,used,keep in queue[res]:
-                check()
-                p=parts[i]
-                progress('材质 %d/%d · %s'%(done+1,len(visible),p['label']),.06+.75*done/len(visible))
-                details,uv,notices=baker.pbr(m,used,folder,i)
-                data[f'{i}_surface']=uv
-                for note in notices:
-                    if '使用固定预览条件烘焙颜色' in note:
-                        notes.append(p['label']+'使用透明贴图，动态折射和背景透射为近似效果。')
-                    else:notes.append(str(note).replace('PMX','Blender'))
-                details['views']=0
-                if angles and 'direct' in m['plans'] and not m.get('overlay') and not m['shader_path'].endswith('characterglass.shpk'):
-                    atlas=baker.views(m,angles,folder/('%03d_light.png'%i))
-                    if keep is not None:atlas=atlas.reshape(-1,3,2)[keep].reshape(-1,2)
-                    data[f'{i}_light']=atlas
-                    details['views']=angles
-                p['maps']=details
-                done+=1
-    info=dict(meshes=parts,bones=bones,angles=angles,notes=list(dict.fromkeys(notes)),
+    check()
+    with BlendBaker(s,size,studio,check) as baker:
+        for i,(m,used,keep) in enumerate(queue):
+            check()
+            p=parts[i]
+            progress('高清材质 %d/%d · %s'%(i+1,len(queue),p['label']),.06+.75*i/len(queue))
+            details,uv,notices=baker.pbr(m,used,folder,i)
+            data[f'{i}_surface']=uv
+            for note in notices:
+                if '使用固定预览条件烘焙颜色' in note:
+                    notes.append(p['label']+'使用透明贴图，动态折射和背景透射为近似效果。')
+                else:notes.append(str(note).replace('PMX','Blender'))
+            details['views']=0
+            if angles and 'direct' in m['plans'] and not m.get('overlay') and not m['shader_path'].endswith('characterglass.shpk'):
+                atlas=baker.views(m,angles,folder/('%03d_light.png'%i))
+                if keep is not None:atlas=atlas.reshape(-1,3,2)[keep].reshape(-1,2)
+                data[f'{i}_light']=atlas
+                details['views']=angles
+            p['maps']=details
+    info=dict(meshes=parts,bones=bones,resolution=size,angles=angles,notes=list(dict.fromkeys(notes)),
               triangles=sum(p['triangles'] for p in parts),vertices=sum(p['vertices'] for p in parts),
               max_influences=max(p['max_influences'] for p in parts),
               expressions=len({e for p in parts for e in p['expressions'].values()}),
